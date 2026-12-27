@@ -1,0 +1,9 @@
+fastapi==0.168.5
+uvicorn==0.58.0
+pydantic==2.14.4
+slowapi==0.1.10
+pytest
+httpx
+email-validator==2.4.0
+PyJWT[crypto]
+python-dotenv

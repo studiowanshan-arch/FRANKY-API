@@ -1,0 +1,234 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FRANKY Developer Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:#e8edf8;font-family:Arial,sans-serif}
+header{padding:20px;background:#151d33;border-bottom:1px solid #293653}
+header h2{margin:0;color:#65d6ff}
+main{max-width:900px;margin:30px auto;padding:16px}
+.card{background:#151d33;padding:22px;border:1px solid #293653;border-radius:14px;margin-bottom:18px}
+h3{margin-top:0}
+input{width:100%;padding:13px;margin:8px 0;background:#0b1020;border:1px solid #354564;border-radius:8px;color:white}
+button{padding:11px 16px;border:0;border-radius:8px;background:#168bd0;color:white;font-weight:bold;margin:5px 3px;cursor:pointer}
+button.danger{background:#c43c4c}
+button.secondary{background:#45536d}
+.hidden{display:none}
+.key{padding:13px;background:#0b1020;border-radius:8px;margin:10px 0;overflow-wrap:anywhere}
+.muted{color:#9aaac4;font-size:14px}
+#message{margin:12px 0;color:#65d6ff}
+</style>
+</head>
+<body>
+<header>
+<h2>FRANKY API</h2>
+<div class="muted">Developer Dashboard</div>
+</header>
+
+<main>
+<section id="login" class="card">
+<h3>Developer Login</h3>
+<input id="email" type="email" placeholder="Developer email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<button class="secondary" onclick="googleLogin()">Continue with Google</button>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="card">
+<h3>Dashboard Overview</h3>
+<p>Welcome to FRANKY WANNIANG API.</p>
+<p class="muted">Manage your API keys securely.</p>
+
+<div id="profile">
+<p>Loading developer profile...</p>
+</div>
+
+<button class="secondary" onclick="logout()">Logout</button>
+</div>
+
+<div class="card">
+<h3>API Key Management</h3>
+<input id="label" placeholder="API key label">
+<button onclick="createKey()">Create API Key</button>
+<div id="newKey"></div>
+<div id="keys"></div>
+</div>
+</section>
+
+<div id="message"></div>
+</main>
+
+<script>
+let token = null;
+const base = "/api/v1/developers";
+
+function message(text){
+ document.getElementById("message").textContent=text;
+}
+
+function googleLogin(){
+ window.location.href = base + "/auth/google";
+}
+
+async function completeGoogleLogin(){
+ if (new URLSearchParams(window.location.search).get("google") !== "success") return;
+
+ try {
+  const r = await fetch(base + "/auth/google/session", {
+   method: "POST",
+   credentials: "same-origin"
+  });
+  const data = await r.json();
+
+  if (!r.ok) throw new Error(data.detail || "Google login failed");
+
+  token = data.access_token;
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+  window.history.replaceState({}, document.title, "/dashboard");
+  message("Google login successful");
+  loadProfile();
+  loadKeys();
+ } catch(e) {
+  message(e.message);
+ }
+}
+
+async function login(){
+ const email=document.getElementById("email").value;
+ const password=document.getElementById("password").value;
+ try{
+  const r=await fetch(base+"/login",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({email,password})
+  });
+  const data=await r.json();
+  if(!r.ok) throw new Error(data.detail || "Login failed");
+  token=data.access_token;
+  document.getElementById("password").value="";
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+  message("Login successful");
+  loadProfile();
+  loadKeys();
+ }catch(e){message(e.message)}
+}
+
+async function request(path,options={}){
+ const r=await fetch(base+path,{
+  ...options,
+  headers:{
+   ...(options.headers||{}),
+   "Authorization":"Bearer "+token
+  }
+ });
+ const data=await r.json();
+ if(!r.ok) throw new Error(data.detail || "Request failed");
+ return data;
+}
+
+async function loadProfile(){
+ try{
+  const data=await request("/profile");
+  const profile=data.developer;
+  const container=document.getElementById("profile");
+  container.replaceChildren();
+
+  const fields=[
+   ["Developer ID",profile.id],
+   ["Name",profile.name],
+   ["Email",profile.email],
+   ["Registered",profile.created_at]
+  ];
+
+  fields.forEach(([label,value])=>{
+   const row=document.createElement("p");
+   row.textContent=label+": "+value;
+   container.append(row);
+  });
+ }catch(e){
+  message(e.message);
+ }
+}
+
+async function loadKeys(){
+ try{
+  const data=await request("/dashboard/keys");
+  const container=document.getElementById("keys");
+  container.replaceChildren();
+  data.api_keys.forEach(key=>{
+   const item=document.createElement("div");
+   item.className="key";
+   const title=document.createElement("strong");
+   title.textContent=key.label+" (ID: "+key.id+")";
+   const status=document.createElement("p");
+   status.textContent=key.revoked_at ? "Revoked" : "Active";
+   item.append(title,status);
+   if(!key.revoked_at){
+    const btn=document.createElement("button");
+    btn.className="danger";
+    btn.textContent="Revoke";
+    btn.onclick=()=>revokeKey(key.id);
+    item.append(btn);
+   }
+   container.append(item);
+  });
+ }catch(e){message(e.message)}
+}
+
+async function createKey(){
+ const label=document.getElementById("label").value.trim();
+ if(!label){message("Please enter a key label");return}
+ try{
+  const data=await request("/dashboard/keys",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({label})
+  });
+  const box=document.getElementById("newKey");
+  box.replaceChildren();
+  const warning=document.createElement("p");
+  warning.textContent="Save this key now. It will only be shown once:";
+  const value=document.createElement("div");
+  value.className="key";
+  value.textContent=data.api_key;
+  const copy=document.createElement("button");
+  copy.textContent="Copy API Key";
+  copy.onclick=async()=>{
+   try{await navigator.clipboard.writeText(data.api_key);message("API key copied")}
+   catch(e){message("Copy unavailable. Copy the key manually.")}
+  };
+  box.append(warning,value,copy);
+  document.getElementById("label").value="";
+  message("API key created");
+  loadKeys();
+ }catch(e){message(e.message)}
+}
+
+async function revokeKey(id){
+ if(!confirm("Are you sure you want to revoke this API key?"))return;
+ try{
+  await request("/dashboard/keys/"+id,{method:"DELETE"});
+  message("API key revoked");
+  loadKeys();
+ }catch(e){message(e.message)}
+}
+
+function logout(){
+ token=null;
+ document.getElementById("dashboard").classList.add("hidden");
+ document.getElementById("login").classList.remove("hidden");
+ document.getElementById("newKey").replaceChildren();
+ document.getElementById("keys").replaceChildren();
+ message("Logged out");
+}
+completeGoogleLogin();
+</script>
+</body>
+</html>
