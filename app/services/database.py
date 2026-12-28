@@ -156,7 +156,7 @@ def init_db():
             (developer_id, key_hash, label, created_at)
             SELECT id, api_key_hash, 'Legacy API key', created_at
             FROM developers
-            WHERE api_key_hash NOT LIKE 'oauth_placeholder:%'
+            WHERE api_key_hash NOT LIKE 'oauth_placeholder:%%'
             AND NOT EXISTS (
                 SELECT 1 FROM api_keys
                 WHERE api_keys.key_hash = developers.api_key_hash
