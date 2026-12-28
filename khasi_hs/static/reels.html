@@ -1,0 +1,212 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KHASI HS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:white;font-family:Arial}
+#screen{height:100dvh;position:relative;overflow:hidden}
+header{
+ position:absolute;top:0;left:0;z-index:3;
+ padding:18px;font-size:23px;font-weight:bold;
+ text-shadow:0 2px 5px #000;
+}
+header span{color:#ff3030}
+video{width:100%;height:100%;object-fit:cover}
+.actions{
+ position:absolute;right:12px;bottom:100px;
+ display:flex;flex-direction:column;align-items:center;gap:19px;
+ z-index:3;
+}
+.actions button{
+ border:0;background:transparent;color:white;
+ font-size:29px;padding:2px;
+ text-shadow:0 2px 5px #000;
+}
+.actions small{display:block;font-size:12px}
+.details{
+ position:absolute;left:13px;bottom:75px;
+ z-index:3;text-shadow:0 2px 5px #000;
+}
+.details h4{margin:5px 0}
+nav{
+ position:absolute;bottom:0;width:100%;
+ display:flex;justify-content:space-around;
+ padding:12px 0;background:#0008;z-index:3;
+}
+nav button{background:transparent;border:0;color:white;font-size:13px}
+#commentsPanel{
+ display:none;position:absolute;z-index:10;
+ bottom:0;left:0;width:100%;height:65%;
+ background:white;color:#222;border-radius:18px 18px 0 0;
+ flex-direction:column;
+}
+.panelHead{
+ display:flex;justify-content:space-between;align-items:center;
+ padding:15px 20px;border-bottom:1px solid #ddd;
+ font-weight:bold;font-size:19px;
+}
+.panelHead button{border:0;background:transparent;font-size:25px}
+#commentList{overflow-y:auto;flex:1;padding:15px}
+.comment{display:flex;gap:12px;margin-bottom:23px}
+.avatar{
+ width:34px;height:34px;border-radius:50%;
+ background:#555;color:white;display:grid;
+ place-items:center;flex-shrink:0;
+}
+.commentText{flex:1;font-size:14px}
+.commentText small{color:#777}
+.commentText p{margin:8px 0}
+.commentTools{display:flex;gap:22px;color:#555;font-size:13px}
+.commentTools button{
+ border:0;background:transparent;color:#555;font-size:17px;
+}
+.reply{margin:12px 0 0 25px;color:#555;font-size:13px}
+#commentForm{
+ display:flex;gap:10px;padding:12px;
+ border-top:1px solid #ddd;align-items:center;
+}
+#commentInput{
+ flex:1;border:0;background:#f1f1f1;
+ border-radius:25px;padding:14px;font-size:14px;
+ outline:none;
+}
+#commentForm button{
+ border:0;background:transparent;font-size:20px;
+}
+#closePanel{cursor:pointer}
+</style>
+</head>
+<body>
+
+<div id="screen">
+<header>▲ <span>KHASI HS</span></header>
+
+<video id="video" autoplay muted loop playsinline>
+<source src="/khasi/static/videos/reel1.mp4" type="video/mp4">
+</video>
+
+<div class="actions">
+<button id="likeBtn" onclick="likeVideo()">🤍<small id="likes">0</small></button>
+<button onclick="dislike()">♧<small>Dislike</small></button>
+<button onclick="openComments()">▤<small id="commentCount">0</small></button>
+<button onclick="shareVideo()">↗<small>Share</small></button>
+<button onclick="saveVideo()">▣<small id="saveText">Save</small></button>
+<button onclick="remix()">⟳<small>Remix</small></button>
+</div>
+
+<div class="details">
+<h4>@KHASI_HS</h4>
+<p>Welcome to KHASI HS ❤️</p>
+<p>#KhasiReels #KhasiVideo</p>
+</div>
+
+<nav>
+<button onclick="location.href='index.html'">⌂<br>Home</button>
+<button>▶<br>Reels</button>
+<button onclick="alert('Upload coming soon')">＋<br>Upload</button>
+<button onclick="alert('Chat coming soon')">▤<br>Chat</button>
+<button onclick="alert('Profile coming soon')">●<br>Profile</button>
+</nav>
+
+<div id="commentsPanel">
+<div class="panelHead">
+<span>Comments <small id="totalComments">0</small></span>
+<button onclick="closeComments()">×</button>
+</div>
+
+<div id="commentList">
+<div class="comment">
+<div class="avatar">K</div>
+<div class="commentText">
+<b>@KHASI_HS</b> <small>• Creator</small>
+<p>Welcome to KHASI HS! ❤️</p>
+<div class="commentTools">
+<button onclick="this.innerText='👍'">♡ 0</button>
+<button>↩ Reply</button>
+</div>
+</div>
+</div>
+</div>
+
+<form id="commentForm" onsubmit="addComment(event)">
+<input id="commentInput" placeholder="Comment..." required>
+<button type="submit">➤</button>
+</form>
+</div>
+</div>
+
+<script>
+let likes=0,comments=0,liked=false,saved=false;
+
+function likeVideo(){
+ liked=!liked;
+
+ document.getElementById('likeBtn').innerHTML =
+ liked ? '❤️<small>1</small>' : '🤍<small>0</small>';
+}
+
+function dislike(){
+ alert('Dislike selected');
+}
+function openComments(){
+ document.getElementById('commentsPanel').style.display='flex';
+}
+function closeComments(){
+ document.getElementById('commentsPanel').style.display='none';
+}
+function addComment(e){
+ e.preventDefault();
+ const input=document.getElementById('commentInput');
+ const message=input.value.trim();
+ if(!message)return;
+
+ const item=document.createElement('div');
+ item.className='comment';
+
+ const avatar=document.createElement('div');
+ avatar.className='avatar';
+ avatar.textContent='Y';
+
+ const content=document.createElement('div');
+ content.className='commentText';
+
+ const name=document.createElement('b');
+ name.textContent='@You';
+
+ const text=document.createElement('p');
+ text.textContent=message;
+
+ const tools=document.createElement('div');
+ tools.className='commentTools';
+ tools.textContent='♡ 0     ↩ Reply';
+
+ content.append(name,text,tools);
+ item.append(avatar,content);
+ document.getElementById('commentList').append(item);
+
+ comments++;
+ document.getElementById('commentCount').innerText=comments;
+ document.getElementById('totalComments').innerText=comments;
+ input.value='';
+}
+function shareVideo(){
+ if(navigator.share){
+ navigator.share({title:'KHASI HS',url:location.href});
+ }else{
+ alert(location.href);
+ }
+}
+function saveVideo(){
+ saved=!saved;
+ document.getElementById('saveText').innerText=saved?'Saved':'Save';
+}
+function remix(){
+ alert('Remix feature coming soon');
+}
+</script>
+</body>
+</html>

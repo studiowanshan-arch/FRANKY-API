@@ -52,6 +52,14 @@ button.secondary{background:#45536d}
 </div>
 
 <div class="card">
+<h3>API Usage Statistics</h3>
+<p>Total API Requests: <strong id="totalRequests">0</strong></p>
+<div id="usageEndpoints"></div>
+<h4>Recent Requests</h4>
+<div id="recentRequests"></div>
+</div>
+
+<div class="card">
 <h3>API Key Management</h3>
 <input id="label" placeholder="API key label">
 <button onclick="createKey()">Create API Key</button>
@@ -94,6 +102,7 @@ async function completeGoogleLogin(){
   message("Google login successful");
   loadProfile();
   loadKeys();
+  loadUsage();
  } catch(e) {
   message(e.message);
  }
@@ -117,6 +126,7 @@ async function login(){
   message("Login successful");
   loadProfile();
   loadKeys();
+  loadUsage();
  }catch(e){message(e.message)}
 }
 
@@ -180,6 +190,38 @@ async function loadKeys(){
    container.append(item);
   });
  }catch(e){message(e.message)}
+}
+
+async function loadUsage(){
+ try{
+  const data = await request("/dashboard/usage");
+
+  document.getElementById("totalRequests").textContent =
+   data.total_requests;
+
+  const endpoints = document.getElementById("usageEndpoints");
+  endpoints.replaceChildren();
+
+  data.endpoints.forEach(item=>{
+   const p = document.createElement("p");
+   p.textContent = item.method + " " + item.endpoint +
+    " — " + item.requests + " requests";
+   endpoints.append(p);
+  });
+
+  const recent = document.getElementById("recentRequests");
+  recent.replaceChildren();
+
+  data.recent_requests.forEach(item=>{
+   const p = document.createElement("p");
+   p.textContent = item.method + " " + item.endpoint +
+    " — Status: " + item.status_code;
+   recent.append(p);
+  });
+
+ }catch(e){
+  message("Usage loading error: " + e.message);
+ }
 }
 
 async function createKey(){

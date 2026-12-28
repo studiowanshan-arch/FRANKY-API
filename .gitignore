@@ -7,7 +7,6 @@ franky.db
 franky.db.*
 backups/
 logs/
-khasi_hs/
 *.bak
 *.backup
 *.before_*
@@ -18,3 +17,8 @@ khasi_hs/
 app/security/jwev*
 *.backup*
 recover_developers.py
+
+# Local test and secret files
+dashboard-check.js
+franky_usage_test_key.txt
+t -v

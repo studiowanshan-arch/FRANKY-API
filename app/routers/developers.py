@@ -1,4 +1,5 @@
 import sqlite3
+import psycopg
 import hashlib
 import secrets
 
@@ -137,7 +138,7 @@ async def google_callback(request: Request):
                     email,
                     datetime.now(timezone.utc).isoformat()
                 ))
-        except sqlite3.IntegrityError:
+        except (sqlite3.IntegrityError, psycopg.IntegrityError):
             raise HTTPException(
                 status_code=409,
                 detail="Account already exists. Please log in normally."
@@ -192,7 +193,7 @@ async def register_developer(data: DeveloperRegister):
             password_hash,
             salt
         )
-    except sqlite3.IntegrityError:
+    except (sqlite3.IntegrityError, psycopg.IntegrityError):
         raise HTTPException(
             status_code=409,
             detail="Email already registered"
@@ -337,6 +338,8 @@ async def create_developer_key(
             INSERT INTO api_keys
             (developer_id, key_hash, label, created_at)
             VALUES (?, ?, ?, ?)
+            RETURNING id
+            RETURNING id
             """,
             (
                 developer["id"],
@@ -346,7 +349,7 @@ async def create_developer_key(
             )
         )
 
-        key_id = cursor.lastrowid
+        key_id = cursor.fetchone()["id"]
 
     return {
         "message": "API key created successfully",
@@ -438,6 +441,7 @@ async def dashboard_create_key(
             INSERT INTO api_keys
             (developer_id, key_hash, label, created_at)
             VALUES (?, ?, ?, ?)
+            RETURNING id
         """, (
             developer_id,
             key_hash,
@@ -445,7 +449,7 @@ async def dashboard_create_key(
             datetime.now(timezone.utc).isoformat()
         ))
 
-        key_id = cursor.lastrowid
+        key_id = cursor.fetchone()["id"]
 
     return {
         "message": "Dashboard API key created successfully",
@@ -505,4 +509,47 @@ async def dashboard_revoke_key(
     return {
         "message": "Dashboard API key revoked successfully",
         "key_id": key_id
+    }
+# =====================================
+# DEVELOPER DASHBOARD API USAGE
+# =====================================
+
+@router.get("/dashboard/usage")
+async def dashboard_api_usage(
+    credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme)
+):
+    developer_id = verify_developer_access_token(credentials)
+
+    with get_connection() as conn:
+        total = conn.execute("""
+            SELECT COUNT(*) AS total_requests
+            FROM api_usage
+            WHERE developer_id = ?
+        """, (developer_id,)).fetchone()
+
+        endpoints = conn.execute("""
+            SELECT
+                endpoint,
+                method,
+                COUNT(*) AS requests,
+                MAX(created_at) AS last_used
+            FROM api_usage
+            WHERE developer_id = ?
+            GROUP BY endpoint, method
+            ORDER BY requests DESC
+        """, (developer_id,)).fetchall()
+
+        recent = conn.execute("""
+            SELECT endpoint, method, status_code, created_at
+            FROM api_usage
+            WHERE developer_id = ?
+            ORDER BY id DESC
+            LIMIT 10
+        """, (developer_id,)).fetchall()
+
+    return {
+        "developer_id": developer_id,
+        "total_requests": total["total_requests"],
+        "endpoints": [dict(row) for row in endpoints],
+        "recent_requests": [dict(row) for row in recent]
     }

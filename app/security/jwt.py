@@ -83,9 +83,10 @@ def revoke_token(token: str):
     with get_connection() as conn:
         conn.execute(
             """
-            INSERT OR IGNORE INTO revoked_tokens
+            INSERT INTO revoked_tokens
             (token_hash, expires_at)
             VALUES (?, ?)
+            ON CONFLICT (token_hash) DO NOTHING
             """,
             (token_hash(token), expires_at)
         )

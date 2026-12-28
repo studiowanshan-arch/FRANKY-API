@@ -7,3 +7,9 @@ httpx
 email-validator==2.4.0
 PyJWT[crypto]
 python-dotenv
+psycopg[binary]
+Authlib
+
+itsdangerous
+httpx2
+supabase==2.34.3

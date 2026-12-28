@@ -1,11 +1,11 @@
-
-from fastapi import Header, HTTPException
+from fastapi import Header, HTTPException, Request
 
 from app.security.keys import hash_api_key
 from app.services.database import get_connection
 
 
 async def verify_api_key(
+    request: Request,
     x_api_key: str = Header(...)
 ):
     if not x_api_key.startswith("franky_"):
@@ -40,4 +40,9 @@ async def verify_api_key(
             detail="Invalid or revoked API key"
         )
 
-    return dict(developer)
+    developer = dict(developer)
+
+    request.state.developer_id = developer["id"]
+    request.state.api_key_id = developer["api_key_id"]
+
+    return developer

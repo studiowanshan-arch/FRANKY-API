@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KHASI HS - Login</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:white;font-family:Arial;padding:25px 18px}
+header{text-align:center;color:#ff3030;font-size:28px;font-weight:bold;margin:35px 0}
+.card{background:#202020;padding:22px;border-radius:15px;max-width:420px;margin:auto}
+input{width:100%;padding:14px;margin:9px 0;background:#333;border:1px solid #555;border-radius:8px;color:white;font-size:16px}
+button{width:100%;padding:14px;margin-top:12px;background:#ff3030;color:white;border:0;border-radius:8px;font-size:16px;font-weight:bold}
+.switch{text-align:center;color:#ff6060;margin-top:20px}
+#message{text-align:center;margin-top:15px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>KHASI HS ❤️</header>
+<div class="card">
+<h2 id="heading">Login</h2>
+
+<div id="signupFields" class="hidden">
+<input id="name" placeholder="Full name">
+<input id="username" placeholder="Username">
+</div>
+
+<input id="email" type="email" placeholder="Email address">
+<input id="password" type="password" placeholder="Password">
+
+<button id="submitBtn" onclick="submitForm()">Login</button>
+<p class="switch" onclick="toggleMode()">Create account / Login</p>
+<p id="message"></p>
+</div>
+
+<script>
+let signupMode=false;
+
+function toggleMode(){
+ signupMode=!signupMode;
+ document.getElementById('signupFields').classList.toggle('hidden',!signupMode);
+ document.getElementById('heading').textContent=signupMode?'Create Account':'Login';
+ document.getElementById('submitBtn').textContent=signupMode?'Sign Up':'Login';
+ document.getElementById('message').textContent='';
+}
+
+async function submitForm(){
+ const message=document.getElementById('message');
+ const email=document.getElementById('email').value.trim();
+ const password=document.getElementById('password').value;
+ const button=document.getElementById('submitBtn');
+
+ let data={email,password};
+ if(signupMode){
+  data.name=document.getElementById('name').value.trim();
+  data.username=document.getElementById('username').value.trim();
+  if(!data.name||!data.username){
+   message.textContent='Please enter your name and username.';
+   return;
+  }
+ }
+
+ if(!email||!password){
+  message.textContent='Please enter email and password.';
+  return;
+ }
+
+ button.disabled=true;
+ message.textContent='Please wait...';
+
+ try{
+  const response=await fetch(
+   signupMode?'/api/v1/auth/signup':'/api/v1/auth/login',
+   {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(data)
+   }
+  );
+  const result=await response.json();
+
+  if(!response.ok) throw new Error(result.detail||'Request failed');
+
+  if(signupMode){
+   message.textContent=result.email_confirmation_required
+    ?'Account created. Please confirm your email before login.'
+    :'Account created successfully. Please login.';
+   toggleMode();
+  }else{
+   localStorage.setItem('khasi_access_token',result.access_token);
+   window.location.href='/khasi';
+  }
+ }catch(error){
+  message.textContent=error.message;
+ }finally{
+  button.disabled=false;
+ }
+}
+</script>
+</body>
+</html>

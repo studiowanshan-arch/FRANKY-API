@@ -1,7 +1,9 @@
 import sqlite3
+import psycopg
 import hashlib
 import secrets
 
+from datetime import datetime, timezone
 from fastapi import APIRouter, HTTPException, Depends
 from fastapi.security import HTTPAuthorizationCredentials
 from pydantic import BaseModel, Field, EmailStr
@@ -26,6 +28,11 @@ class UserRegister(BaseModel):
     password: str = Field(min_length=8, max_length=128)
 
 
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=8, max_length=128)
+
+
 def hash_password(password: str, salt: str) -> str:
     return hashlib.pbkdf2_hmac(
         "sha256",
@@ -46,14 +53,20 @@ async def register_user(data: UserRegister):
                 """
                 INSERT INTO users
                 (name, email, password_hash, salt, created_at)
-                VALUES (?, ?, ?, ?, datetime('now'))
+                VALUES (?, ?, ?, ?, ?)
+                RETURNING id
                 """,
-                (data.name, str(data.email), password_hash, salt)
+                (
+                    data.name,
+                    str(data.email).lower(),
+                    password_hash,
+                    salt,
+                    datetime.now(timezone.utc).isoformat()
+                )
             )
+            user_id = cursor.fetchone()["id"]
 
-            user_id = cursor.lastrowid
-
-    except sqlite3.IntegrityError:
+    except (sqlite3.IntegrityError, psycopg.IntegrityError):
         raise HTTPException(
             status_code=409,
             detail="Email already registered"
@@ -62,17 +75,12 @@ async def register_user(data: UserRegister):
     return {
         "message": "User registered successfully",
         "user_id": user_id,
-        "email": str(data.email)
+        "email": str(data.email).lower()
     }
-
-class UserLogin(BaseModel):
-    email: EmailStr
-    password: str = Field(min_length=8, max_length=128)
 
 
 @router.post("/login")
 async def login_user(data: UserLogin):
-
     with get_connection() as conn:
         user = conn.execute(
             """
@@ -80,7 +88,7 @@ async def login_user(data: UserLogin):
             FROM users
             WHERE email = ?
             """,
-            (str(data.email),)
+            (str(data.email).lower(),)
         ).fetchone()
 
     if user is None:
@@ -89,10 +97,7 @@ async def login_user(data: UserLogin):
             detail="Invalid email or password"
         )
 
-    password_hash = hash_password(
-        data.password,
-        user["salt"]
-    )
+    password_hash = hash_password(data.password, user["salt"])
 
     if not secrets.compare_digest(
         password_hash,
@@ -115,9 +120,7 @@ async def login_user(data: UserLogin):
             "email": user["email"]
         }
     }
-from fastapi import Depends
-from fastapi.security import HTTPAuthorizationCredentials
-from app.security.jwt import verify_access_token, bearer_scheme
+
 
 @router.get("/profile")
 async def user_profile(
@@ -145,12 +148,13 @@ async def user_profile(
         "message": "User profile retrieved successfully",
         "user": dict(user)
     }
+
+
 @router.post("/logout")
 async def logout_user(
     credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme)
 ):
     verify_access_token(credentials)
-
     revoke_token(credentials.credentials)
 
     return {
