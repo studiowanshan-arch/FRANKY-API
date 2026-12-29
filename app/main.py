@@ -4,8 +4,8 @@ from starlette.middleware.sessions import SessionMiddleware
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
-from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse, FileResponse
+from fastapi import FastAPI, Request, HTTPException
+from fastapi.responses import JSONResponse, FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
 
@@ -16,7 +16,10 @@ from slowapi.errors import RateLimitExceeded
 from app.routers.developers import router
 from app.routers.users import router as users_router
 from app.routers.protected import router as protected_router
-from app.routers.supabase_auth import router as supabase_auth_router
+from app.routers.supabase_auth import router as supabase_auth_router, COOKIE_NAME
+from app.routers.social import router as social_router
+from app.routers.media import router as media_router
+from app.services.supabase_client import supabase
 
 from app.services.database import (
     init_db,
@@ -137,6 +140,8 @@ app.include_router(router)
 app.include_router(users_router)
 app.include_router(protected_router)
 app.include_router(supabase_auth_router)
+app.include_router(media_router)
+app.include_router(social_router)
 
 app.mount("/khasi/static", StaticFiles(directory=Path(__file__).resolve().parent.parent / "khasi_hs" / "static"), name="khasi-static")
 
@@ -192,8 +197,74 @@ async def khasi_hs_home():
     )
     return FileResponse(khasi_file)
 
+
+async def khasi_require_login(request: Request):
+    token = request.cookies.get(COOKIE_NAME)
+
+    if not token:
+        return RedirectResponse("/khasi/login", status_code=303)
+
+    try:
+        result = supabase.auth.get_user(token)
+        if not result.user:
+            return RedirectResponse("/khasi/login", status_code=303)
+    except Exception:
+        return RedirectResponse("/khasi/login", status_code=303)
+
+    return None
+
+
+
+async def khasi_require_admin(request: Request):
+    denied = await khasi_require_login(request)
+    if denied:
+        return denied
+
+    token = request.cookies.get(COOKIE_NAME)
+    try:
+        result = supabase.auth.get_user(token)
+        user = result.user
+
+        admin_email = os.getenv("KHASI_ADMIN_EMAIL", "").strip().lower()
+        user_email = (user.email or "").strip().lower()
+
+        if not admin_email or user_email != admin_email:
+            return RedirectResponse("/khasi", status_code=303)
+
+    except Exception:
+        return RedirectResponse("/khasi/login", status_code=303)
+
+    return None
+
+
+@app.get("/khasi/admin", include_in_schema=False)
+async def khasi_admin(request: Request):
+    denied = await khasi_require_admin(request)
+    if denied:
+        return denied
+
+    return FileResponse(
+        Path(__file__).resolve().parent.parent
+        / "khasi_hs" / "static" / "admin.html"
+    )
+
+
+@app.get("/khasi/movies", include_in_schema=False)
+async def khasi_movies(request: Request):
+    denied = await khasi_require_login(request)
+    if denied:
+        return denied
+    return FileResponse(
+        Path(__file__).resolve().parent.parent
+        / "khasi_hs" / "static" / "movies.html"
+    )
+
+
 @app.get("/khasi/reels", include_in_schema=False)
-async def khasi_reels():
+async def khasi_reels(request: Request):
+    denied = await khasi_require_login(request)
+    if denied:
+        return denied
     return FileResponse(
         Path(__file__).resolve().parent.parent
         / "khasi_hs" / "static" / "reels.html"
@@ -201,7 +272,10 @@ async def khasi_reels():
 
 
 @app.get("/khasi/upload", include_in_schema=False)
-async def khasi_upload():
+async def khasi_upload(request: Request):
+    denied = await khasi_require_login(request)
+    if denied:
+        return denied
     return FileResponse(
         Path(__file__).resolve().parent.parent
         / "khasi_hs" / "static" / "upload.html"
@@ -209,14 +283,50 @@ async def khasi_upload():
 
 
 @app.get("/khasi/chat", include_in_schema=False)
-async def khasi_chat():
+async def khasi_chat(request: Request):
+    denied = await khasi_require_login(request)
+    if denied:
+        return denied
     return FileResponse(
         Path(__file__).resolve().parent.parent
         / "khasi_hs" / "static" / "chat.html"
     )
+
 @app.get("/khasi/login", include_in_schema=False)
 async def khasi_login():
     return FileResponse(
         Path(__file__).resolve().parent.parent
         / "khasi_hs" / "static" / "login.html"
     )
+
+
+
+@app.get("/khasi/auth/callback", include_in_schema=False)
+async def khasi_google_callback(request: Request):
+    code = request.query_params.get("code")
+
+    if not code:
+        return RedirectResponse("/khasi/login", status_code=303)
+
+    try:
+        result = supabase.auth.exchange_code_for_session({
+            "auth_code": code
+        })
+
+        if not result.session or not result.user:
+            return RedirectResponse("/khasi/login", status_code=303)
+
+        response = RedirectResponse("/khasi", status_code=303)
+        response.set_cookie(
+            key=COOKIE_NAME,
+            value=result.session.access_token,
+            httponly=True,
+            secure=request.url.scheme == "https",
+            samesite="lax",
+            max_age=int(result.session.expires_in or 3600),
+            path="/"
+        )
+        return response
+
+    except Exception:
+        return RedirectResponse("/khasi/login", status_code=303)

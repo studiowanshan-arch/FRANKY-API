@@ -324,25 +324,36 @@ async def logout_developer(
         "message": "Developer logout successful"
     }
 
-
 @router.post("/keys")
 async def create_developer_key(
     data: APIKeyCreate,
-    developer: dict = Depends(verify_api_key)
+    credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme)
 ):
+    developer_id = verify_developer_access_token(credentials)
+
     api_key, key_hash = create_api_key()
 
     with get_connection() as conn:
+        developer = conn.execute(
+            "SELECT id FROM developers WHERE id = ?",
+            (developer_id,)
+        ).fetchone()
+
+        if developer is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Developer not found"
+            )
+
         cursor = conn.execute(
             """
             INSERT INTO api_keys
             (developer_id, key_hash, label, created_at)
             VALUES (?, ?, ?, ?)
             RETURNING id
-            RETURNING id
             """,
             (
-                developer["id"],
+                developer_id,
                 key_hash,
                 data.label,
                 datetime.now(timezone.utc).isoformat()
@@ -358,7 +369,6 @@ async def create_developer_key(
         "api_key": api_key,
         "warning": "Save this key securely. It will only be shown once."
     }
-
 
 @router.get("/keys")
 async def list_developer_keys(

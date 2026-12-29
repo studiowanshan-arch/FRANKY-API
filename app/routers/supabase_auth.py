@@ -1,18 +1,22 @@
-from fastapi import APIRouter, HTTPException, Header
+from fastapi import APIRouter, HTTPException, Header, Response, Request, Cookie
 from pydantic import BaseModel, EmailStr, Field
 from app.services.supabase_client import supabase
 
-router = APIRouter(
-    prefix="/api/v1/auth",
-    tags=["Supabase Auth"]
-)
+router = APIRouter(prefix="/api/v1/auth", tags=["Supabase Auth"])
+
+COOKIE_NAME = "khasi_access_token"
 
 
 class SignupRequest(BaseModel):
     name: str = Field(min_length=2, max_length=100)
-    username: str = Field(min_length=3, max_length=30, pattern=r"^[a-zA-Z0-9_]+$")
+    username: str = Field(
+        min_length=3,
+        max_length=30,
+        pattern=r"^[a-zA-Z0-9_]+$"
+    )
     email: EmailStr
     password: str = Field(min_length=8, max_length=128)
+
 
 class LoginRequest(BaseModel):
     email: EmailStr
@@ -27,18 +31,14 @@ async def signup(data: SignupRequest):
             "password": data.password,
             "options": {
                 "data": {
-    "full_name": data.name,
-    "username": data.username.lower()
-          }
-
+                    "full_name": data.name,
+                    "username": data.username.lower()
+                }
             }
         })
 
         if not result.user:
-            raise HTTPException(
-                status_code=400,
-                detail="Signup failed"
-            )
+            raise HTTPException(status_code=400, detail="Signup failed")
 
         return {
             "message": "Account created successfully",
@@ -57,7 +57,7 @@ async def signup(data: SignupRequest):
 
 
 @router.post("/login")
-async def login(data: LoginRequest):
+async def login(data: LoginRequest, request: Request, response: Response):
     try:
         result = supabase.auth.sign_in_with_password({
             "email": str(data.email).lower(),
@@ -70,11 +70,18 @@ async def login(data: LoginRequest):
                 detail="Invalid email or password"
             )
 
+        response.set_cookie(
+            key=COOKIE_NAME,
+            value=result.session.access_token,
+            httponly=True,
+            secure=request.url.scheme == "https",
+            samesite="lax",
+            max_age=int(getattr(result.session, "expires_in", 3600) or 3600),
+            path="/"
+        )
+
         return {
             "message": "Login successful",
-            "access_token": result.session.access_token,
-            "refresh_token": result.session.refresh_token,
-            "token_type": "bearer",
             "user": {
                 "id": str(result.user.id),
                 "email": result.user.email,
@@ -91,15 +98,29 @@ async def login(data: LoginRequest):
         )
 
 
-@router.get("/me")
-async def get_current_user(authorization: str = Header(...)):
-    if not authorization.startswith("Bearer "):
-        raise HTTPException(
-            status_code=401,
-            detail="Bearer token required"
-        )
+@router.post("/logout")
+async def logout(response: Response):
+    response.delete_cookie(
+        key=COOKIE_NAME,
+        path="/",
+        httponly=True,
+        samesite="lax"
+    )
+    return {"message": "Logged out successfully"}
 
-    token = authorization.split(" ", 1)[1]
+
+@router.get("/me")
+async def get_current_user(
+    authorization: str | None = Header(default=None),
+    cookie_token: str | None = Cookie(default=None, alias=COOKIE_NAME)
+):
+    token = cookie_token
+
+    if authorization and authorization.startswith("Bearer "):
+        token = authorization.split(" ", 1)[1]
+
+    if not token:
+        raise HTTPException(status_code=401, detail="Login required")
 
     try:
         result = supabase.auth.get_user(token)

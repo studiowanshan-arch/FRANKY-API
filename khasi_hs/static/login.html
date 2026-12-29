@@ -1,47 +1,110 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KHASI HS - Login</title>
+<title>KHASI HS - Premium Login</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101010;color:white;font-family:Arial;padding:25px 18px}
-header{text-align:center;color:#ff3030;font-size:28px;font-weight:bold;margin:35px 0}
-.card{background:#202020;padding:22px;border-radius:15px;max-width:420px;margin:auto}
-input{width:100%;padding:14px;margin:9px 0;background:#333;border:1px solid #555;border-radius:8px;color:white;font-size:16px}
-button{width:100%;padding:14px;margin-top:12px;background:#ff3030;color:white;border:0;border-radius:8px;font-size:16px;font-weight:bold}
-.switch{text-align:center;color:#ff6060;margin-top:20px}
-#message{text-align:center;margin-top:15px}
+body{
+ margin:0;min-height:100vh;
+ display:flex;align-items:center;justify-content:center;
+ padding:25px 18px;
+ font-family:Arial,sans-serif;color:white;
+ background:radial-gradient(circle at 20% 20%,#24205c,transparent 45%),
+ linear-gradient(135deg,#080b20,#17102c,#080b20);
+}
+.card{
+ width:100%;max-width:410px;padding:30px 24px;
+ border:1px solid #7762a0;
+ border-radius:22px;
+ background:rgba(20,19,43,.94);
+ box-shadow:0 0 35px #533c8b55;
+}
+.logo{text-align:center;margin-bottom:28px}
+.logo h1{
+ margin:0;font-size:35px;font-weight:900;
+ background:linear-gradient(90deg,#f8d76b,#fff,#9a7aff);
+ -webkit-background-clip:text;
+ color:transparent;
+}
+.logo p{color:#aaa4c5;font-size:12px;letter-spacing:3px}
+h2{text-align:center;font-size:24px}
+.sub{text-align:center;color:#aaa;margin-bottom:22px}
+label{font-size:13px;color:#c9c4dc}
+input{
+ width:100%;padding:15px;margin:8px 0 17px;
+ border:1px solid #484264;border-radius:10px;
+ background:#111329;color:white;font-size:15px;
+ outline:none;
+}
+input:focus{border-color:#a18aff}
+button{
+ width:100%;padding:15px;margin-top:10px;
+ border:0;border-radius:10px;
+ background:linear-gradient(90deg,#d5a63b,#f4dc83);
+ color:#17102a;font-size:16px;font-weight:bold;
+ cursor:pointer;
+}
+button:disabled{opacity:.6}
+.show{
+ display:block;text-align:right;color:#bbaaff;
+ font-size:13px;cursor:pointer;margin-top:-10px;
+}
+.switch{text-align:center;color:#c6adff;cursor:pointer;margin-top:23px}
+#message{text-align:center;font-size:13px;margin-top:15px;color:#f5d77c}
 .hidden{display:none}
+.footer{text-align:center;color:#77738e;font-size:11px;margin-top:25px}
 </style>
 </head>
 <body>
-<header>KHASI HS ❤️</header>
 <div class="card">
-<h2 id="heading">Login</h2>
+ <div class="logo">
+  <h1>KHASI HS ❤️</h1>
+  <p>ENTERTAINMENT UNLIMITED</p>
+ </div>
 
-<div id="signupFields" class="hidden">
-<input id="name" placeholder="Full name">
-<input id="username" placeholder="Username">
-</div>
+ <h2 id="heading">Welcome Back</h2>
+ <p class="sub">Login to continue watching</p>
 
-<input id="email" type="email" placeholder="Email address">
-<input id="password" type="password" placeholder="Password">
+ <div id="signupFields" class="hidden">
+  <label>Full Name</label>
+  <input id="name" placeholder="Enter your name">
+  <label>Username</label>
+  <input id="username" placeholder="Choose username">
+ </div>
 
-<button id="submitBtn" onclick="submitForm()">Login</button>
-<p class="switch" onclick="toggleMode()">Create account / Login</p>
-<p id="message"></p>
+ <label>Email Address</label>
+ <input id="email" type="email" placeholder="Enter your email">
+
+ <label>Password</label>
+ <input id="password" type="password" placeholder="Enter password">
+ <span class="show" onclick="togglePassword()">Show / Hide Password</span>
+
+ <button id="submitBtn" onclick="submitForm()">SIGN IN</button>
+
+ <p class="switch" onclick="toggleMode()">
+  Create account / Login
+ </p>
+
+ <p id="message"></p>
+ <div class="footer">© KHASI HS • ALL RIGHTS RESERVED</div>
 </div>
 
 <script>
 let signupMode=false;
 
+function togglePassword(){
+ const p=document.getElementById('password');
+ p.type=p.type==='password'?'text':'password';
+}
+
 function toggleMode(){
  signupMode=!signupMode;
  document.getElementById('signupFields').classList.toggle('hidden',!signupMode);
- document.getElementById('heading').textContent=signupMode?'Create Account':'Login';
- document.getElementById('submitBtn').textContent=signupMode?'Sign Up':'Login';
+ document.getElementById('heading').textContent=signupMode?'Create Account':'Welcome Back';
+ document.getElementById('submitBtn').textContent=signupMode?'CREATE ACCOUNT':'SIGN IN';
  document.getElementById('message').textContent='';
 }
 
@@ -52,6 +115,7 @@ async function submitForm(){
  const button=document.getElementById('submitBtn');
 
  let data={email,password};
+
  if(signupMode){
   data.name=document.getElementById('name').value.trim();
   data.username=document.getElementById('username').value.trim();
@@ -78,8 +142,8 @@ async function submitForm(){
     body:JSON.stringify(data)
    }
   );
-  const result=await response.json();
 
+  const result=await response.json();
   if(!response.ok) throw new Error(result.detail||'Request failed');
 
   if(signupMode){
@@ -88,11 +152,12 @@ async function submitForm(){
     :'Account created successfully. Please login.';
    toggleMode();
   }else{
-   localStorage.setItem('khasi_access_token',result.access_token);
    window.location.href='/khasi';
   }
  }catch(error){
-  message.textContent=error.message;
+  message.textContent=signupMode
+   ?'Unable to create account. Please check your details.'
+   :'Wrong email or password. Please try again.';
  }finally{
   button.disabled=false;
  }

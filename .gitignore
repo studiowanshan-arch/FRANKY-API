@@ -22,3 +22,11 @@ recover_developers.py
 dashboard-check.js
 franky_usage_test_key.txt
 t -v
+
+# Additional local secrets
+franky_api_key.txt
+franky_developer_token.txt
+
+# Backup and old files
+*.khasi_backup
+*.old

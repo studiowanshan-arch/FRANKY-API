@@ -3,49 +3,167 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KHASI HS</title>
+<meta name="theme-color" content="#0b1520">
+<title>KHASI HS - Streaming</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101010;color:white;font-family:Arial}
-header{padding:18px;background:#181818;color:#ff3030;font-size:25px;font-weight:bold}
-main{padding:18px 14px 90px}
-.welcome{background:#202020;padding:20px;border-radius:14px;margin-bottom:20px}
-.section{background:#1b1b1b;padding:16px;border-radius:12px;margin-bottom:14px}
-nav{position:fixed;bottom:0;width:100%;display:flex;justify-content:space-around;background:#202020;padding:15px 0}
-nav a{color:white;text-decoration:none;font-size:13px;text-align:center}
-nav a.active{color:#ff3030;font-weight:bold}
+body{margin:0;background:#0b1520;color:#f5f6fa;font-family:Arial,sans-serif}
+header{height:70px;padding:0 17px;display:flex;align-items:center;
+justify-content:space-between;position:sticky;top:0;z-index:10;
+background:#101b28ed;border-bottom:1px solid #263747}
+.logo{font-size:23px;font-weight:900;color:#f2cf79}
+.logo span{color:#fff}
+.actions{display:flex;gap:17px;align-items:center}
+.actions button{background:none;border:0;color:white;font-size:23px}
+.avatar{width:34px;height:34px;border-radius:50%;background:#53677a;
+display:grid;place-items:center;font-size:19px}
+.categories{display:flex;gap:9px;overflow-x:auto;padding:15px;
+scrollbar-width:none}
+.categories a{white-space:nowrap;text-decoration:none;color:#d8dce5;
+background:#263341;border:1px solid #394653;padding:10px 17px;
+border-radius:25px;font-size:14px}
+.categories a.active{background:#f0ce79;color:#211b10;font-weight:bold}
+main{padding:0 15px 95px;max-width:1000px;margin:auto}
+.hero{height:265px;border-radius:17px;overflow:hidden;position:relative;
+background:linear-gradient(90deg,#101c28 0%,#172b36cc 45%,#10151b55),
+linear-gradient(0deg,#101820,#40535c,#172a37);
+border:1px solid #42505a;padding:20px;display:flex;flex-direction:column;
+justify-content:flex-end}
+.hero:after{content:"";position:absolute;right:-15px;top:12px;
+width:54%;height:95%;background:radial-gradient(ellipse at 60% 35%,#bd9b70 0%,#50616a 25%,#243c48 55%,transparent 72%);
+opacity:.7}
+.hero-content{position:relative;z-index:1;max-width:65%}
+.tags{display:flex;gap:5px;flex-wrap:wrap}
+.tags span{font-size:10px;padding:5px 7px;border-radius:5px;
+background:#d9b55f;color:#171717;font-weight:bold}
+.tags span+span{background:#263c49;color:white;border:1px solid #647582}
+.hero h1{font-size:30px;line-height:1.05;color:#f0d18a;margin:13px 0 5px}
+.hero p{color:#cbd1d7;font-size:13px;margin:0 0 13px}
+.btn{display:inline-block;text-decoration:none;border:0;border-radius:8px;
+padding:11px 16px;background:#edcd7d;color:#211b10;font-weight:bold}
+.btn.alt{background:#344653;color:white;margin-left:5px}
+.dots{text-align:center;color:#8c9aa6;letter-spacing:5px;margin:10px}
+.section{margin-top:27px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.section-head small{display:block;color:#82909c;font-size:11px;margin-bottom:5px}
+.section-head h2{font-size:19px;margin:0}
+.section-head a{color:#c8d0d8;text-decoration:none;font-size:13px}
+.scroller{display:flex;gap:11px;overflow-x:auto;padding-bottom:8px;
+scrollbar-width:thin;scrollbar-color:#344653 transparent}
+.reel{flex:0 0 135px;height:205px;border-radius:12px;overflow:hidden;
+position:relative;border:1px solid #46505d;background:linear-gradient(145deg,#43616a,#172a35 60%,#191c28)}
+.reel:nth-child(2){background:linear-gradient(145deg,#7c4567,#251b3b)}
+.reel:nth-child(3){background:linear-gradient(145deg,#a0a78a,#283d37)}
+.reel:nth-child(4){background:linear-gradient(145deg,#416c9c,#241e42)}
+.reel .art{height:72%;display:grid;place-items:center;font-size:48px}
+.reel-info{position:absolute;bottom:0;left:0;right:0;padding:9px;
+background:linear-gradient(transparent,#080d14)}
+.reel-info b{font-size:12px}.reel-info small{display:block;color:#c2c8ce;margin-top:5px;font-size:10px}
+.movie{flex:0 0 145px}
+.poster{height:190px;border-radius:11px;display:flex;align-items:end;
+padding:10px;background:linear-gradient(145deg,#6d5646,#26333c 55%,#121820);
+border:1px solid #4a5660;position:relative;overflow:hidden}
+.poster:before{content:"🎬";font-size:65px;position:absolute;top:35px;
+left:35px;opacity:.8}
+.movie:nth-child(2) .poster{background:linear-gradient(145deg,#304f72,#121a2d)}
+.movie:nth-child(3) .poster{background:linear-gradient(145deg,#bd8c91,#392d3c)}
+.movie:nth-child(4) .poster{background:linear-gradient(145deg,#7a573e,#172b3a)}
+.poster strong{position:relative;font-size:13px;text-shadow:0 2px 5px #000}
+.rating{position:absolute;right:6px;top:7px;background:#e6c36d;
+color:#181818;padding:4px 6px;border-radius:5px;font-size:11px}
+.movie p{font-size:12px;color:#aeb8c2;margin:7px 2px}
+.world .poster:before{content:"🌍"}
+nav{position:fixed;bottom:0;left:0;right:0;height:67px;
+background:#14212eeF;border-top:1px solid #344452;
+display:flex;justify-content:space-around;align-items:center;z-index:20}
+nav a{color:#aab5bf;text-decoration:none;text-align:center;font-size:11px}
+nav a span{display:block;font-size:22px;margin-bottom:3px}
+nav a.active{color:#f1ce7a}
+@media(min-width:700px){main{padding-left:25px;padding-right:25px}
+.hero{height:340px}.hero h1{font-size:42px}.movie{flex-basis:175px}}
 </style>
 </head>
 <body>
-<header>KHASI HS ❤️</header>
+<header>
+ <div class="logo">▶ KHASI <span>HS</span></div>
+ <div class="actions">
+  <button onclick="document.getElementById('search').focus()">⌕</button>
+  <button onclick="alert('No new notifications')">♧</button>
+  <div class="avatar" onclick="location.href='/khasi/login'">👤</div>
+ </div>
+</header>
+
+<div class="categories">
+ <a class="active" href="/khasi">All</a>
+ <a href="/khasi/movies">Movies</a>
+ <a href="/khasi/reels">Shorts & Reels</a>
+ <a href="/khasi/movies">Khasi</a>
+ <a href="/khasi/movies">Global</a>
+ <a href="/khasi/movies">Series</a>
+</div>
+
 <main>
-<div class="welcome">
-<h2>Welcome to KHASI HS</h2>
-<p>Your Khasi Social Media Platform.</p>
-<a href="/khasi/login" style="display:inline-block;background:#ff3030;color:white;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:bold">Login / Sign Up</a>
-</div>
-<div class="section">
-<h3>🎬 Short Reels</h3>
-<p>Watch and enjoy Khasi videos!</p>
-<a href="/khasi/reels" style="color:#ff4545">Watch Reels →</a>
-</div>
-<div class="section">
-<h3>📤 Upload Video</h3>
-<p>Share your videos with everyone.</p>
-<a href="/khasi/upload" style="color:#ff4545">Upload Now →</a>
-</div>
-<div class="section">
-<h3>💬 Messages</h3>
-<p>Chat with your friends.</p>
-<a href="/khasi/chat" style="color:#ff4545">Open Messages →</a>
-</div>
+ <input id="search" placeholder="Search movies and videos..."
+ style="width:100%;padding:11px 14px;margin:0 0 13px;border-radius:9px;
+ border:1px solid #344653;background:#14212e;color:white;display:none"
+ oninput="searchItems(this.value)">
+
+ <section class="hero">
+  <div class="hero-content">
+   <div class="tags"><span>GLOBAL HIT</span><span>4K Ultra HD</span><span>Khasi & English</span></div>
+   <h1>SHILLONG<br>NIGHTS</h1>
+   <p>THE JOURNEY</p>
+   <a class="btn" href="/khasi/movies">▶ Play</a>
+   <a class="btn alt" href="/khasi/movies">＋ My List</a>
+  </div>
+ </section>
+ <div class="dots">● • • • •</div>
+
+ <section class="section">
+  <div class="section-head"><div><small>SHORT REELS</small><h2>Shorts & Reels 🔥</h2></div><a href="/khasi/reels">See All ›</a></div>
+  <div class="scroller">
+   <a class="reel" href="/khasi/reels"><div class="art">💃</div><div class="reel-info"><b>Khasi Vibe</b><small>Shillong Beats</small></div></a>
+   <a class="reel" href="/khasi/reels"><div class="art">🎵</div><div class="reel-info"><b>Dance Beat</b><small>Short Film</small></div></a>
+   <a class="reel" href="/khasi/reels"><div class="art">🏞️</div><div class="reel-info"><b>Hill Vlog</b><small>Global Dance</small></div></a>
+   <a class="reel" href="/khasi/reels"><div class="art">🎤</div><div class="reel-info"><b>Global Trend</b><small>Global Film</small></div></a>
+  </div>
+ </section>
+
+ <section class="section">
+  <div class="section-head"><div><small>POPULAR MOVIES - KHASI & WORLDWIDE</small><h2>Trending Movies</h2></div><a href="/khasi/movies">See All ›</a></div>
+  <div class="scroller">
+   <a class="movie" href="/khasi/movies"><div class="poster"><span class="rating">4.9 ★</span><strong>KI SUR JONG KA SUR</strong></div><p>Khasi · Drama</p></a>
+   <a class="movie" href="/khasi/movies"><div class="poster"><span class="rating">4.8 ★</span><strong>THE HORIZON</strong></div><p>Global · Drama</p></a>
+   <a class="movie" href="/khasi/movies"><div class="poster"><span class="rating">4.7 ★</span><strong>KA JINGIEID</strong></div><p>Khasi · Romance</p></a>
+   <a class="movie" href="/khasi/movies"><div class="poster"><span class="rating">4.5 ★</span><strong>GLOBAL CHASE</strong></div><p>Hollywood · Global</p></a>
+  </div>
+ </section>
+
+ <section class="section world">
+  <div class="section-head"><div><small>GLOBAL BLOCKBUSTERS</small><h2>World Cinema</h2></div><a href="/khasi/movies">See All ›</a></div>
+  <div class="scroller">
+   <a class="movie" href="/khasi/movies"><div class="poster"><strong>GLOBAL HITS</strong></div><p>Worldwide</p></a>
+   <a class="movie" href="/khasi/movies"><div class="poster"><strong>HOLLYWOOD</strong></div><p>International</p></a>
+   <a class="movie" href="/khasi/movies"><div class="poster"><strong>KOREAN</strong></div><p>K-Drama</p></a>
+   <a class="movie" href="/khasi/movies"><div class="poster"><strong>BOLLYWOOD</strong></div><p>Indian Cinema</p></a>
+  </div>
+ </section>
 </main>
+
 <nav>
-<a class="active" href="/khasi">🏠<br>Home</a>
-<a href="/khasi/reels">🎬<br>Reels</a>
-<a href="/khasi/upload">➕<br>Upload</a>
-<a href="/khasi/chat">💬<br>Chat</a>
-<a href="/khasi/profile">👤<br>Profile</a>
+ <a class="active" href="/khasi"><span>⌂</span>Home</a>
+ <a href="/khasi/reels"><span>▣</span>Shorts</a>
+ <a href="/khasi/movies"><span>🎬</span>Movies</a>
+ <a href="#" onclick="document.getElementById('search').style.display='block';document.getElementById('search').focus();return false"><span>⌕</span>Search</a>
+ <a href="/khasi/login"><span>◎</span>My Space</a>
 </nav>
+<script>
+function searchItems(value){
+ const q=value.toLowerCase();
+ document.querySelectorAll('.movie,.reel').forEach(item=>{
+  item.style.display=item.textContent.toLowerCase().includes(q)?'':'none';
+ });
+}
+</script>
 </body>
 </html>

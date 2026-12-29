@@ -152,6 +152,32 @@ def init_db():
                 )
 
         conn.execute("""
+            CREATE TABLE IF NOT EXISTS khasi_movies (
+                id TEXT PRIMARY KEY,
+                title TEXT NOT NULL,
+                description TEXT,
+                category TEXT,
+                storage_path TEXT NOT NULL,
+                video_url TEXT NOT NULL,
+                thumbnail_url TEXT,
+                created_at TEXT NOT NULL,
+                is_published INTEGER NOT NULL DEFAULT 1
+            )
+        """)
+
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS khasi_reels (
+                id TEXT PRIMARY KEY,
+                title TEXT NOT NULL,
+                description TEXT,
+                storage_path TEXT NOT NULL,
+                video_url TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                is_published INTEGER NOT NULL DEFAULT 1
+            )
+        """)
+
+        conn.execute("""
             INSERT INTO api_keys
             (developer_id, key_hash, label, created_at)
             SELECT id, api_key_hash, 'Legacy API key', created_at
