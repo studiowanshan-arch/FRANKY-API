@@ -144,17 +144,14 @@ app.include_router(media_router)
 app.include_router(social_router)
 
 app.mount("/khasi/static", StaticFiles(directory=Path(__file__).resolve().parent.parent / "khasi_hs" / "static"), name="khasi-static")
+app.mount("/static", StaticFiles(directory=Path(__file__).resolve().parent.parent / "static"), name="static")
 
 
 @app.get("/", tags=["Platform"])
 @limiter.limit("60/minute")
 async def home(request: Request):
-    return {
-        "name": "FRANKY API ENTERPRISE",
-        "version": "1.0.0",
-        "status": "online",
-        "documentation": "/docs",
-    }
+    homepage = Path(__file__).resolve().parent.parent / "static" / "dashboard.html"
+    return FileResponse(homepage, media_type="text/html")
 
 
 @app.get("/health", tags=["Monitoring"])

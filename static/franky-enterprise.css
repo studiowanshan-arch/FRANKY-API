@@ -1,0 +1,107 @@
+/* FRANKY API ENTERPRISE DASHBOARD */
+#dashboard:not(.hidden){
+ display:grid;
+ grid-template-columns:220px minmax(0,1fr);
+ gap:0;
+ max-width:1500px;
+ margin:0 auto;
+ padding:0;
+ min-height:750px;
+}
+#dashboard .card{
+ background:linear-gradient(145deg,#1c293b,#142033);
+ border:1px solid #293b55;
+ border-radius:12px;
+ padding:20px;
+ margin:0;
+ min-width:0;
+}
+.franky-sidebar{
+ background:#101827;
+ border-right:1px solid #253247;
+ padding:22px 12px;
+}
+.franky-brand{
+ font-size:19px;
+ font-weight:bold;
+ color:#65d6ff;
+ padding:8px 12px 25px;
+}
+.franky-menu{
+ display:flex;
+ flex-direction:column;
+ gap:7px;
+}
+.franky-menu a{
+ color:#9aaac4;
+ text-decoration:none;
+ padding:12px;
+ border-radius:8px;
+ font-size:14px;
+}
+.franky-menu a:hover,.franky-menu a.active{
+ background:#24364d;
+ color:#65bfff;
+}
+.franky-main{min-width:0;padding:25px}
+.franky-topbar{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:15px;
+ margin-bottom:28px;
+}
+.franky-grid{
+ display:grid;
+ grid-template-columns:minmax(0,2fr) minmax(250px,1fr);
+ gap:18px;
+ margin-bottom:18px;
+}
+.franky-grid.three{
+ grid-template-columns:repeat(3,minmax(0,1fr));
+}
+.franky-status{
+ display:inline-block;
+ padding:5px 10px;
+ border-radius:20px;
+ background:#123c39;
+ color:#65e6b5;
+ font-size:12px;
+}
+.franky-table{
+ width:100%;
+ border-collapse:collapse;
+ font-size:13px;
+}
+.franky-table th,.franky-table td{
+ padding:13px 9px;
+ text-align:left;
+ border-bottom:1px solid #304056;
+ overflow-wrap:anywhere;
+}
+.franky-table th{color:#9aacc4;background:#26364a}
+.franky-placeholder{
+ color:#91a2bb;
+ background:#101b2b;
+ padding:15px;
+ border:1px solid #304056;
+ border-radius:9px;
+ font-size:13px;
+}
+.franky-section-title{color:#eaf3ff;margin:0 0 16px}
+.franky-metric{font-size:29px;font-weight:bold;color:#65d6ff}
+.franky-muted{color:#91a2bb;font-size:13px}
+@media(max-width:850px){
+ #dashboard:not(.hidden){grid-template-columns:1fr}
+ .franky-sidebar{
+  border-right:0;
+  border-bottom:1px solid #253247;
+  padding:12px;
+ }
+ .franky-menu{flex-direction:row;overflow-x:auto}
+ .franky-menu a{white-space:nowrap}
+ .franky-main{padding:15px}
+ .franky-grid,.franky-grid.three{grid-template-columns:1fr}
+ .franky-table{font-size:11px}
+}
