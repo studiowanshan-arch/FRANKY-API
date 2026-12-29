@@ -13,3 +13,5 @@ Authlib
 itsdangerous
 httpx2
 supabase==2.34.3
+
+python-multipart
